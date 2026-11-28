@@ -22,6 +22,7 @@ import { BrandLogo } from "@/components/brand-logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { quotaCopy } from "@/lib/chat-quota";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import portraitImg from "@/assets/culture-portrait.jpg";
 import patternImg from "@/assets/pattern.jpg";
@@ -76,7 +77,8 @@ export const Route = createFileRoute("/auth")({
 function AuthPage() {
   const navigate = useNavigate();
   const { next } = Route.useSearch();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const quotaText = quotaCopy[lang];
   const [tab, setTab] = useState<"signin" | "signup">("signin");
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
@@ -266,7 +268,7 @@ function AuthPage() {
                 {tab === "signin" ? t("auth.signinTitle") : t("auth.signupTitle")}
               </h1>
               <p className="mt-2 text-sm text-muted-foreground">
-                {tab === "signin" ? t("auth.signinSub") : t("auth.signupSub")}
+                {quotaText.invitation}
               </p>
             </div>
 
@@ -361,8 +363,10 @@ function AuthPage() {
               {t("auth.continueGuest")} <ArrowRight className="h-4 w-4" />
             </Button>
             <p className="mt-2 text-center text-xs text-muted-foreground">
-              {t("auth.guestHint")}
+              {quotaText.guest}
             </p>
+             <p className="mt-2 text-center text-xs text-muted-foreground">{quotaText.member}</p>
+             <p className="mt-2 text-center text-xs text-muted-foreground">{quotaText.renewal}</p>
 
             <div className="mt-6 flex items-center justify-center gap-2 text-xs text-muted-foreground">
               <ShieldCheck className="h-3.5 w-3.5 text-gold-ink" />

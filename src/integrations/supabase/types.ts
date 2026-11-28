@@ -142,6 +142,27 @@ export type Database = {
           },
         ]
       }
+      chat_quota_events: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          subject: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          subject: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          subject?: string
+        }
+        Relationships: []
+      }
       daily_missions: {
         Row: {
           completed: boolean
@@ -820,6 +841,15 @@ export type Database = {
       }
     }
     Functions: {
+      check_chat_quota: {
+        Args: {
+          p_consume?: boolean
+          p_kind: string
+          p_member: boolean
+          p_subject: string
+        }
+        Returns: Json
+      }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean

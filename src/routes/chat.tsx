@@ -5,7 +5,8 @@ import ReactMarkdown from "react-markdown";
 import { supabase } from "@/integrations/supabase/client";
 import { LANGUAGES, DIALECTS, useLanguage, getCurrentLang, tFor, type Lang, type Dialect } from "@/hooks/use-language";
 import { useAuth } from "@/hooks/use-auth";
-import { useGuestQuota } from "@/hooks/use-guest-quota";
+import { useChatQuota, CHAT_FUNCTION_URL, getGuestTicket } from "@/hooks/use-chat-quota";
+import { canSendMessage, quotaKind, quotaCopy } from "@/lib/chat-quota";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ChatSidebar, SidebarToggle } from "@/components/chat-sidebar";
 import { BrandLogo } from "@/components/brand-logo";
@@ -52,13 +53,11 @@ function fileToBase64(file: File): Promise<string> {
   });
 }
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
-const FUNCTION_URL = `${SUPABASE_URL}/functions/v1/chat`;
-
 function ChatPage() {
   const { t, lang: siteLang, setLang, dialect, setDialect } = useLanguage();
-  const { user } = useAuth();
-  const quota = useGuestQuota(!user);
+  const { user, loading: authLoading } = useAuth();
+  const { quota, setQuota, refresh: refreshQuota } = useChatQuota(user?.id, authLoading);
+  const copy = quotaCopy[siteLang];
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -167,17 +166,16 @@ function ChatPage() {
 
   async function send(text: string) {
     const content = text.trim();
-    if ((!content && attachments.length === 0) || loading) return;
+    if ((!content && attachments.length === 0) || loading || authLoading) return;
     setError(null);
 
-    // Quota check for guests — silent counter; only message when depleted.
-    if (!user) {
-      if (!quota.canUse()) {
-        setError(t("chat.guestExhausted").replace("{time}", quota.formatReset()));
-        return;
-      }
+    const kind = quotaKind(webSearch, deepSearch);
+    if (quota && !canSendMessage(quota.counts, quota.limits, kind)) {
+      setError(user ? copy.memberExhausted : copy.exhausted);
+      return;
     }
 
+    setLoading(true);
     const { data: { session: current } } = await supabase.auth.getSession();
     const userContent = content || (attachments.length ? t("chat.attachOnly") : "");
     const next: Msg[] = [...messages, { role: "user", content: userContent }];
@@ -186,8 +184,6 @@ function ChatPage() {
     const sentAttachments = attachments;
     setAttachments([]);
     setLoading(true);
-
-    if (!user) quota.consume();
 
     // Persist user msg + ensure conversation for authenticated users
     let convId = conversationId;
@@ -220,13 +216,14 @@ function ChatPage() {
       const payloadAttachments = sentAttachments.map((a) => ({
         name: a.name, mimeType: a.mimeType, dataBase64: a.dataBase64,
       }));
-      const resp = await fetch(FUNCTION_URL, {
+      const resp = await fetch(CHAT_FUNCTION_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           ...(current?.access_token ? { Authorization: `Bearer ${current.access_token}` } : {}),
         },
         body: JSON.stringify({
+          guestToken: getGuestTicket(),
           messages: next.slice(-20).map(({ role, content }) => ({ role, content })),
           lang: chatLang,
           dialect,
@@ -238,6 +235,10 @@ function ChatPage() {
 
       if (!resp.ok || !resp.body) {
         const errJson = await resp.json().catch(() => ({ error: "Erreur" }));
+        if (errJson.quota) setQuota(errJson.quota);
+        if (errJson.code === "quota_exhausted") {
+          throw new Error(current ? copy.memberExhausted : copy.exhausted);
+        }
         throw new Error(errJson.error || `HTTP ${resp.status}`);
       }
 
@@ -301,6 +302,7 @@ function ChatPage() {
       setMessages((m) => m.slice(0, -1));
     } finally {
       setLoading(false);
+      void refreshQuota().catch(() => {});
     }
   }
 
@@ -356,11 +358,12 @@ function ChatPage() {
                   {deepSearch ? t("chat.deepSearching") : webSearch ? t("chat.webSearching") : t("chat.thinking")}
                 </div>
               )}
-              {error && (
-                <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">
-                  {error}
-                </div>
-              )}
+            </div>
+          )}
+          {error && (
+            <div role="alert" className="mt-4 rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">
+              <p>{error}</p>
+              {!user && <Button asChild variant="outline" className="mt-3"><Link to="/auth" search={{ next: "/chat" }}>{copy.signIn}</Link></Button>}
             </div>
           )}
         </div>
@@ -535,7 +538,7 @@ function ChatPage() {
           />
           <Button variant="default"
             type="submit"
-            disabled={loading || (!input.trim() && attachments.length === 0)}
+            disabled={loading || authLoading || (!input.trim() && attachments.length === 0)}
             className="inline-flex h-[52px] w-[52px] flex-none items-center justify-center rounded-lg bg-primary text-primary-foreground transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
             aria-label={t("chat.send")}
           >

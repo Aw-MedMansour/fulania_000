@@ -252,26 +252,14 @@ function decodeTextAttachment(a: Attachment): string {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
-
-    // Sign-in required: these AI calls spend paid credits.
-    {
-      const _auth = req.headers.get("Authorization") ?? "";
-      const _tok = _auth.startsWith("Bearer ") ? _auth.slice(7) : "";
-      const _url = Deno.env.get("SUPABASE_URL")!;
-      const _anon = Deno.env.get("SUPABASE_ANON_KEY")!;
-      let _ok = false;
-      if (_tok && _tok !== _anon) {
-        const { data: _u } = await createClient(_url, _anon).auth.getUser(_tok);
-        _ok = !!_u?.user;
-      }
-      if (!_ok) {
-        return new Response(JSON.stringify({ error: "Connectez-vous pour utiliser cette fonctionnalité." }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-      }
-    }
+  const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  if (req.method !== "POST") return json({ error: "Méthode non autorisée." }, 405);
 
   try {
-    const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-    const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
+    const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !serviceKey) return json({ error: "Service indisponible." }, 503);
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 
@@ -282,18 +270,54 @@ Deno.serve(async (req) => {
     const langRaw = typeof body?.lang === "string" ? body.lang : "fr";
     const lang = ["fr", "ff", "en", "ar"].includes(langRaw) ? langRaw : "fr";
     const dialectRaw = typeof body?.dialect === "string" ? body.dialect : "fouta_toro";
-    // Web search (metered Firecrawl) is reserved to signed-in users.
-    let isSignedIn = false;
+    let userId: string | null = null;
     const authHeader = req.headers.get("Authorization") ?? "";
     if (authHeader.startsWith("Bearer ")) {
       const token = authHeader.slice(7);
       if (token && token !== SUPABASE_ANON_KEY) {
         const { data: userData } = await supabase.auth.getUser(token);
-        isSignedIn = !!userData?.user;
+        if (!userData.user) return json({ error: "Session expirée. Reconnecte-toi." }, 401);
+        userId = userData.user.id;
       }
     }
-    const webSearch = isSignedIn && body?.webSearch === true;
-    const deepSearch = isSignedIn && body?.deepSearch === true;
+    const webSearch = body?.webSearch === true;
+    const deepSearch = body?.deepSearch === true;
+    const kind = deepSearch ? "deep" : webSearch ? "search" : "simple";
+    let subject = userId ? `user:${userId}` : "";
+    let guestToken: string | null = null;
+    if (!userId) {
+      const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(serviceKey), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
+      const hex = (bytes: ArrayBuffer) => Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");
+      // A signed ticket keeps the same bucket across preview proxy connections.
+      // It never accepts a guest identifier or expiry chosen by the browser.
+      const ticket = typeof body?.guestToken === "string" ? body.guestToken : "";
+      const match = /^([a-f0-9]{64})\.(\d{13})\.([a-f0-9]{64})$/.exec(ticket);
+      if (match && Number(match[2]) > Date.now()) {
+        const signature = Uint8Array.from(match[3].match(/.{2}/g) ?? [], (pair) => parseInt(pair, 16));
+        if (await crypto.subtle.verify("HMAC", key, signature, new TextEncoder().encode(`${match[1]}.${match[2]}`))) {
+          subject = `guest:${match[1]}`;
+          guestToken = ticket;
+        }
+      }
+      if (!subject) {
+        const address = req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
+        if (!address) return json({ error: "Connecte-toi pour continuer à utiliser la plateforme." }, 401);
+        const hash = hex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(address)));
+        subject = `guest:${hash}`;
+        const payload = `${hash}.${Date.now() + 5 * 60 * 60 * 1000}`;
+        guestToken = `${payload}.${hex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload)))}`;
+      }
+    }
+    const quotaClient = createClient(SUPABASE_URL, serviceKey, { auth: { persistSession: false } });
+    const checkQuota = async (consume: boolean) => quotaClient.rpc("check_chat_quota", {
+      p_subject: subject, p_member: Boolean(userId), p_kind: kind, p_consume: consume,
+    });
+    // Status requests never spend a message or trigger any paid service.
+    if (body?.action === "quota") {
+      const { data, error } = await checkQuota(false);
+      if (error) return json({ error: "Limites temporairement indisponibles." }, 503);
+      return json({ ...data, guestToken });
+    }
     const attachments = validateAttachments(body?.attachments);
 
     const DIALECT_LABELS: Record<string, string> = {
@@ -320,6 +344,11 @@ Deno.serve(async (req) => {
     if (!LOVABLE_API_KEY) {
       return new Response(JSON.stringify({ error: "Service indisponible." }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
+
+    // Atomically reserve one message before web search or the AI gateway.
+    const { data: quota, error: quotaError } = await checkQuota(true);
+    if (quotaError || !quota) return json({ error: "Limites temporairement indisponibles." }, 503);
+    if (!quota.allowed) return json({ code: "quota_exhausted", quota, error: userId ? "Limite atteinte. Réessaie après le renouvellement." : "Limite atteinte. Connecte-toi pour continuer à utiliser la plateforme." }, 429);
 
     const lastUser = [...safeMessages].reverse().find((m) => m.role === "user");
     const lastUserText = lastUser?.content ?? "";
@@ -376,7 +405,8 @@ Deno.serve(async (req) => {
       parts.push({ type: "text", text: combinedText || "(voir pièces jointes)" });
       finalMessages.push({ role: "user", content: parts });
     } else {
-      finalMessages.push(lastUser!);
+      if (!lastUser) return json({ error: "Requête invalide." }, 400);
+      finalMessages.push(lastUser);
     }
 
     const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
@@ -405,7 +435,9 @@ Deno.serve(async (req) => {
       async start(controller) {
         const encoder = new TextEncoder();
         if (sourcesHeader) controller.enqueue(encoder.encode(sourcesHeader));
-        const reader = resp.body!.getReader();
+        const responseBody = resp.body;
+        if (!responseBody) { controller.close(); return; }
+        const reader = responseBody.getReader();
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;

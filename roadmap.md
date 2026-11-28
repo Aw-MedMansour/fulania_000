@@ -1,5 +1,9 @@
 # Refonte visuelle FulanIA
 
+- [x] Rétablir le chat invité avec 5 simples, 7 recherches et 10 recherches approfondies ; plafonner les membres à 20 au total (20/15/10 par mode), renouvelés après cinq heures.
+- [x] Afficher la mention demandée sur la connexion et inviter à se connecter après épuisement.
+- [x] Vérifier les plafonds côté serveur (44 tests réussis), une réponse réelle invité/membre, la persistance après rechargement et le lien de connexion après épuisement.
+
 - [x] Appliquer le logo officiel et harmoniser les couleurs et contrôles.
 - [x] Recomposer la navigation ordinateur/mobile et le pied de page.
 - [x] Réorganiser l’accueil : couverture, constat, réponse, plateforme et vidéos, Studio, culture, publics, vision, équipe, appel final.

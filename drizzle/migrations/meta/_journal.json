@@ -15,6 +15,13 @@
       "when": 1795449041031,
       "tag": "0001_lock_book_download_counter",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795902740415,
+      "tag": "0002_enforce_chat_message_limits",
+      "breakpoints": true
     }
   ]
 }
