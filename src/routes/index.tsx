@@ -23,7 +23,6 @@ import { VideosSection } from "@/components/videos-section";
 import { Button } from "@/components/ui/button";
 
 import { ContactSection } from "@/components/contact-section";
-import { StudioGallery } from "@/components/studio-gallery";
 import { cn } from "@/lib/utils";
 
 
@@ -333,7 +332,6 @@ function Index() {
             <p>FulanIA Studio est l’espace de FulanIA dédié à la création de vidéos par intelligence artificielle. Actuellement en cours de développement, il est conçu comme une fonctionnalité de FulanIA, tout en disposant d’une plateforme distincte consacrée à la génération de vidéos et de l’audio qui les accompagne.</p>
             <p>Sa vocation est de démocratiser l’accès à la génération de vidéos par IA, souvent difficile d’accès depuis l’Afrique et d’autres régions, notamment grâce à l’intégration de moyens de paiement locaux. Il s’adresse à la communauté Pulaar (peule) comme à toute personne intéressée par la création de vidéos par IA, quelle que soit sa communauté.</p>
           </div>
-          <StudioGallery />
         </div>
       </section>
       {/* CULTURE */}

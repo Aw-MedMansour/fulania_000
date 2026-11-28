@@ -13,4 +13,4 @@
 - [x] Vérifier strictement les dix sections demandées, avec le contact intégré à l’appel final.
 - [x] Vérifier les dix pages publiques à 320, 414, 768 et 1440 pixels : aucun débordement horizontal ni erreur de fonctionnement observée.
 - [x] Vérifier la session d’un compte temporaire dans le hub et obtenir une réponse complète de l’assistant depuis son bouton d’envoi mobile.
-- [x] Vérifier les validations de création de compte, les onglets et l’accès invité sans modifier les règles de connexion.
+- [x] Vérifier les validations de création de compte, les onglets et l’accès invité sans modifier les règles de connexion.- [x] Retirer toutes les captures d’écran de l’accueil : les cinq de « La plateforme » et les neuf de la galerie Studio.
