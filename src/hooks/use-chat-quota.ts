@@ -12,6 +12,7 @@ export function useChatQuota(userId: string | undefined, authLoading: boolean) {
   const [quota, setQuota] = useState<ChatQuota | null>(null);
   const refresh = useCallback(async () => {
     const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.access_token) return;
     const response = await fetch(CHAT_FUNCTION_URL, {
       method: "POST",
       headers: {
@@ -31,7 +32,7 @@ export function useChatQuota(userId: string | undefined, authLoading: boolean) {
 
   useEffect(() => {
     setQuota(null);
-    if (authLoading) return;
+    if (authLoading || !userId) return;
     void refresh().catch(() => {});
     const timer = setInterval(() => { void refresh().catch(() => {}); }, 60_000);
     return () => clearInterval(timer);
