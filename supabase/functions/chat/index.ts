@@ -284,30 +284,9 @@ Deno.serve(async (req) => {
     const deepSearch = body?.deepSearch === true;
     const kind = deepSearch ? "deep" : webSearch ? "search" : "simple";
     let subject = userId ? `user:${userId}` : "";
-    let guestToken: string | null = null;
-    if (!userId) {
-      const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(serviceKey), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
-      const hex = (bytes: ArrayBuffer) => Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");
-      // A signed ticket keeps the same bucket across preview proxy connections.
-      // It never accepts a guest identifier or expiry chosen by the browser.
-      const ticket = typeof body?.guestToken === "string" ? body.guestToken : "";
-      const match = /^([a-f0-9]{64})\.(\d{13})\.([a-f0-9]{64})$/.exec(ticket);
-      if (match && Number(match[2]) > Date.now()) {
-        const signature = Uint8Array.from(match[3].match(/.{2}/g) ?? [], (pair) => parseInt(pair, 16));
-        if (await crypto.subtle.verify("HMAC", key, signature, new TextEncoder().encode(`${match[1]}.${match[2]}`))) {
-          subject = `guest:${match[1]}`;
-          guestToken = ticket;
-        }
-      }
-      if (!subject) {
-        const address = req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
-        if (!address) return json({ error: "Connecte-toi pour continuer à utiliser la plateforme." }, 401);
-        const hash = hex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(address)));
-        subject = `guest:${hash}`;
-        const payload = `${hash}.${Date.now() + 5 * 60 * 60 * 1000}`;
-        guestToken = `${payload}.${hex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload)))}`;
-      }
-    }
+    const guestToken = null;
+    // Sign-in is mandatory: guests never reach quota or paid AI calls.
+    if (!userId) return json({ error: "Connecte-toi pour utiliser la plateforme.", code: "auth_required" }, 401);
     const quotaClient = createClient(SUPABASE_URL, serviceKey, { auth: { persistSession: false } });
     const checkQuota = async (consume: boolean) => quotaClient.rpc("check_chat_quota", {
       p_subject: subject, p_member: Boolean(userId), p_kind: kind, p_consume: consume,

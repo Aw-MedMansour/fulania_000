@@ -5,4 +5,4 @@
 - Keep platform media inside its homepage section and use only supplied screenshots for Studio, to avoid fictional product demonstrations.
 - Display supplied Studio screenshots through the shared gallery with lazy-loaded images and accessible enlargement dialogs, so real interfaces remain inspectable on small screens.
 - Enforce chat quotas atomically through the service-only database function before any paid search or AI call; the browser only reads status, so reloading or parallel requests cannot reset counters.
-- Identify member chat quotas by verified user ID and guest quotas by a server-signed expiring ticket backed by an HMAC of the gateway network address; this preserves guest counters across preview proxy connections without trusting browser-chosen identifiers.
+- Chat requires a verified signed-in user; the edge function rejects guests with 401 before any quota or AI call, so no anonymous spending is possible.

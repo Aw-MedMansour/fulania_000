@@ -344,28 +344,7 @@ function AuthPage() {
               </p>
             )}
 
-            <div className="relative my-6">
-              <div className="absolute inset-0 flex items-center" aria-hidden>
-                <span className="w-full border-t border-border" />
-              </div>
-              <div className="relative flex justify-center">
-                <span className="bg-background px-3 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                  {t("auth.or")}
-                </span>
-              </div>
-            </div>
-
-            <Button
-              variant="outline"
-              className="h-12 w-full gap-2 text-sm font-medium"
-              onClick={() => navigate({ to: destination as "/hub", replace: true })}
-            >
-              {t("auth.continueGuest")} <ArrowRight className="h-4 w-4" />
-            </Button>
-            <p className="mt-2 text-center text-xs text-muted-foreground">
-              {quotaText.guest}
-            </p>
-             <p className="mt-2 text-center text-xs text-muted-foreground">{quotaText.member}</p>
+            <p className="mt-6 text-center text-xs text-muted-foreground">{quotaText.member}</p>
              <p className="mt-2 text-center text-xs text-muted-foreground">{quotaText.renewal}</p>
 
             <div className="mt-6 flex items-center justify-center gap-2 text-xs text-muted-foreground">

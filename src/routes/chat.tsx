@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Send, Sparkles, Loader2, Check, ChevronDown, Languages, Globe, Paperclip, X, FileText, Image as ImageIcon, ChevronRight, Plus, Camera, Search, Telescope, Copy, Volume2, ThumbsUp, ThumbsDown, Share, MoreHorizontal } from "lucide-react";
 import ReactMarkdown from "react-markdown";
@@ -58,6 +58,10 @@ function ChatPage() {
   const { user, loading: authLoading } = useAuth();
   const { quota, setQuota, refresh: refreshQuota } = useChatQuota(user?.id, authLoading);
   const copy = quotaCopy[siteLang];
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!authLoading && !user) void navigate({ to: "/auth", search: { next: "/chat" }, replace: true });
+  }, [authLoading, user, navigate]);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);

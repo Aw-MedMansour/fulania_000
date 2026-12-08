@@ -18,7 +18,7 @@ export function canSendMessage(counts: QuotaCounts, limits: QuotaCounts, kind: Q
 }
 export const quotaCopy = {
   fr: {
-    invitation: "Connecte-toi ou utilise avec des limites la plateforme.",
+    invitation: "Connecte-toi pour utiliser la plateforme.",
     guest: "Sans compte : 5 messages simples, 7 recherches et 10 recherches approfondies.",
     member: "Avec un compte : 20 messages au total, dont au maximum 15 recherches et 10 recherches approfondies.",
     renewal: "Les limites se renouvellent progressivement après 5 heures.",
@@ -27,7 +27,7 @@ export const quotaCopy = {
     signIn: "Se connecter",
   },
   ff: {
-    invitation: "Naatu e konte maa walla huutoro kuutorgal ngal e keerol.",
+    invitation: "Naatu e konte maa ngam huutorde kuutorgal ngal.",
     guest: "Ko aldaa e konte : 5 ɓatakuuje weeɓɗe, 7 njiilawuuji e 10 njiilawuuji luggiɗi.",
     member: "E konte : 20 ɓatakuuje fof, heen 15 njiilawuuji e 10 njiilawuuji luggiɗi tan.",
     renewal: "Keerol ngol hesɗitoto seeɗa-seeɗa caggal waktuuji 5.",
@@ -36,7 +36,7 @@ export const quotaCopy = {
     signIn: "Naatu",
   },
   en: {
-    invitation: "Sign in or use the platform with limits.",
+    invitation: "Sign in to use the platform.",
     guest: "Without an account: 5 simple messages, 7 searches and 10 deep searches.",
     member: "With an account: 20 messages in total, including at most 15 searches and 10 deep searches.",
     renewal: "Limits renew progressively after 5 hours.",
@@ -45,7 +45,7 @@ export const quotaCopy = {
     signIn: "Sign in",
   },
   ar: {
-    invitation: "سجّل الدخول أو استخدم المنصة بحدود.",
+    invitation: "سجّل الدخول لاستخدام المنصة.",
     guest: "بدون حساب: 5 رسائل بسيطة و7 عمليات بحث و10 عمليات بحث معمّق.",
     member: "مع حساب: 20 رسالة إجمالًا، منها 15 عملية بحث و10 عمليات بحث معمّق كحد أقصى.",
     renewal: "تتجدد الحدود تدريجيًا بعد 5 ساعات.",
