@@ -27,7 +27,7 @@ export const Route = createFileRoute("/chat")({
         { property: "og:description", content: tFor(l, "seo./chat.desc") },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary" },
-        { property: "og:url", content: "https://fulania.com/chat" },
+        { property: "og:url", content: "https://www.fulania.com/chat" },
       ],
     };
   },

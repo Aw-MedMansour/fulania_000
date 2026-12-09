@@ -30,10 +30,10 @@ export const Route = createFileRoute("/contact")({
         { property: "og:description", content: tFor(l, "seo./contact.desc") },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary" },
-        { property: "og:url", content: "https://fulania.com/contact" },
+        { property: "og:url", content: "https://www.fulania.com/contact" },
       ],
       links: [
-        { rel: "canonical", href: "https://fulania.com/contact" },
+        { rel: "canonical", href: "https://www.fulania.com/contact" },
       ],
     };
   },

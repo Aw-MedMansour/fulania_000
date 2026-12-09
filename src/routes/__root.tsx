@@ -83,7 +83,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "FulanIA — IA au service de la langue et de la culture Peules" },
       { property: "og:description", content: "FulanIA, le premier assistant intelligent dédié à la langue Pulaar/Fulfulde et à la culture Peule. Apprendre, traduire, préserver." },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://fulania.com" },
+      { property: "og:url", content: "https://www.fulania.com" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "FulanIA — IA au service de la langue et de la culture Peules" },
       { name: "twitter:description", content: "FulanIA, le premier assistant intelligent dédié à la langue Pulaar/Fulfulde et à la culture Peule. Apprendre, traduire, préserver." },

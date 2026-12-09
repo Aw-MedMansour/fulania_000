@@ -44,10 +44,10 @@ export const Route = createFileRoute("/")({
         { property: "og:description", content: tFor(l, "seo./.desc") },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },
-        { property: "og:url", content: "https://fulania.com/" },
+        { property: "og:url", content: "https://www.fulania.com/" },
       ],
       links: [
-        { rel: "canonical", href: "https://fulania.com/" },
+        { rel: "canonical", href: "https://www.fulania.com/" },
       ],
       scripts: [
         {
@@ -56,7 +56,7 @@ export const Route = createFileRoute("/")({
             "@context": "https://schema.org",
             "@type": "WebSite",
             name: "FulanIA",
-            url: "https://fulania.com/",
+            url: "https://www.fulania.com/",
             inLanguage: ["fr", "ff", "en", "ar"],
             description: tFor(l, "seo./.desc"),
           }),
@@ -67,13 +67,13 @@ export const Route = createFileRoute("/")({
             "@context": "https://schema.org",
             "@type": "Organization",
             name: "FulanIA",
-            url: "https://fulania.com/",
-            logo: "https://fulania.com/favicon.png",
+            url: "https://www.fulania.com/",
+            logo: "https://www.fulania.com/favicon.png",
             description:
               "FulanIA — assistant intelligent dédié à la langue Pulaar/Fulfulde et à la culture Peule.",
             founder: { "@type": "Person", name: "Aw Mohamedou Mansour" },
             sameAs: [
-              "https://fulania.com",
+              "https://www.fulania.com",
               "https://www.facebook.com/share/1D6ac9C3Qs/?mibextid=wwXIfr",
               "https://whatsapp.com/channel/0029VabnVHaDuMRcgOMKpM3s",
               "https://www.tiktok.com/@anssour",

@@ -26,10 +26,10 @@ export const Route = createFileRoute("/dictionary")({
         { property: "og:description", content: tFor(l, "seo./dictionary.desc") },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary" },
-        { property: "og:url", content: "https://fulania.com/dictionary" },
+        { property: "og:url", content: "https://www.fulania.com/dictionary" },
       ],
       links: [
-        { rel: "canonical", href: "https://fulania.com/dictionary" },
+        { rel: "canonical", href: "https://www.fulania.com/dictionary" },
       ],
       scripts: [
         {
@@ -38,10 +38,10 @@ export const Route = createFileRoute("/dictionary")({
             "@context": "https://schema.org",
             "@type": "CollectionPage",
             name: tFor(l, "seo./dictionary.title"),
-            url: "https://fulania.com/dictionary",
+            url: "https://www.fulania.com/dictionary",
             description: tFor(l, "seo./dictionary.desc"),
             inLanguage: ["ff", "fr", "en", "ar"],
-            isPartOf: { "@type": "WebSite", name: "FulanIA", url: "https://fulania.com/" },
+            isPartOf: { "@type": "WebSite", name: "FulanIA", url: "https://www.fulania.com/" },
           }),
         },
         {
@@ -50,8 +50,8 @@ export const Route = createFileRoute("/dictionary")({
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             itemListElement: [
-              { "@type": "ListItem", position: 1, name: "FulanIA", item: "https://fulania.com/" },
-              { "@type": "ListItem", position: 2, name: "Dictionnaire", item: "https://fulania.com/dictionary" },
+              { "@type": "ListItem", position: 1, name: "FulanIA", item: "https://www.fulania.com/" },
+              { "@type": "ListItem", position: 2, name: "Dictionnaire", item: "https://www.fulania.com/dictionary" },
             ],
           }),
         },
