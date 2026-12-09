@@ -60,6 +60,16 @@ Deno.serve(async (req) => {
     const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    const authHeader = req.headers.get("Authorization") ?? "";
+    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+    const { data: authData } = token ? await supabase.auth.getUser(token) : { data: { user: null } };
+    if (!authData?.user) {
+      return new Response(JSON.stringify({ error: "Connecte-toi pour utiliser la traduction IA.", code: "auth_required" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
 
 
 

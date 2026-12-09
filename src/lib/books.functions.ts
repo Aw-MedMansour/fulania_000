@@ -36,7 +36,7 @@ export const listBooks = createServerFn({ method: "GET" }).handler(async () => {
       if (b.cover_path) {
         const { data: s } = await supabaseAdmin.storage
           .from("books-covers")
-          .createSignedUrl(b.cover_path, 60 * 60 * 24 * 7);
+          .createSignedUrl(b.cover_path, 60 * 60);
         cover_url = s?.signedUrl ?? null;
       }
       return {
@@ -81,7 +81,7 @@ export const getBookDownloadUrl = createServerFn({ method: "POST" })
 
     const { data: signed, error: sErr } = await supabaseAdmin.storage
       .from("books-pdfs")
-      .createSignedUrl(book.pdf_path, 60 * 10, { download: filename });
+      .createSignedUrl(book.pdf_path, 60, { download: filename });
     if (sErr || !signed) throw new Error(sErr?.message ?? "sign-failed");
 
     // best-effort count bump
