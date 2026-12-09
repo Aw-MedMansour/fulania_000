@@ -49,13 +49,11 @@ const passwordSchema = z
   .regex(/[0-9]/, "Doit contenir un chiffre");
 
 const idToEmail = (id: string) => `${id.trim().toLowerCase()}@${ID_DOMAIN}`;
+import { oauthReturnPath } from "@/lib/oauth-return-path";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { next?: string } => ({
-    next:
-      typeof s.next === "string" && s.next.startsWith("/") && !s.next.startsWith("//")
-        ? s.next
-        : undefined,
+    next: typeof s.next === "string" && oauthReturnPath(s.next) !== "/" ? oauthReturnPath(s.next) : undefined,
   }),
   head: () => {
     const l = getCurrentLang();
@@ -94,7 +92,15 @@ function AuthPage() {
   // provided (the tool the user was trying to reach), else /hub. We use
   // `replace: true` so the auth page is not kept on the back stack.
   const destination = next ?? "/hub";
-  const goNext = () => navigate({ to: destination as "/hub", replace: true });
+  const goNext = () => {
+    // Paths with a query (e.g. the OAuth consent page) need a full navigation
+    // so the authorization_id survives intact.
+    if (destination.includes("?") || destination.startsWith("/.lovable/")) {
+      window.location.replace(destination);
+      return;
+    }
+    navigate({ to: destination as "/hub", replace: true });
+  };
 
   useEffect(() => {
     let active = true;
