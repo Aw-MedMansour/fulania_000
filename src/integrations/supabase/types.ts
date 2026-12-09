@@ -27,6 +27,7 @@ export type Database = {
           download_count: number
           file_size_bytes: number | null
           id: string
+          is_published: boolean
           isbn: string | null
           language: string | null
           pages: number | null
@@ -49,6 +50,7 @@ export type Database = {
           download_count?: number
           file_size_bytes?: number | null
           id?: string
+          is_published?: boolean
           isbn?: string | null
           language?: string | null
           pages?: number | null
@@ -70,6 +72,7 @@ export type Database = {
           download_count?: number
           file_size_bytes?: number | null
           id?: string
+          is_published?: boolean
           isbn?: string | null
           language?: string | null
           pages?: number | null

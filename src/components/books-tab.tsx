@@ -352,6 +352,7 @@ function AdminUpload({ onUploaded }: { onUploaded: () => void }) {
 
       const { data: { user } } = await supabase.auth.getUser();
       const { error: insErr } = await supabase.from("books").insert({
+        is_published: true,
         title: form.title.trim(),
         author: form.author.trim(),
         description: form.description.trim() || null,
