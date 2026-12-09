@@ -4,4 +4,4 @@ Disallow: /auth
 Disallow: /hub
 Disallow: /lovable/
 
-Sitemap: https://fulania.com/sitemap.xml
+Sitemap: https://www.fulania.com/sitemap.xml
