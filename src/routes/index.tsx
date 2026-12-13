@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 
 import { motion } from "framer-motion";
-import heroImg from "@/assets/hero-sahel.jpg";
+import heroImg from "@/assets/hero-sahel.webp";
 import portraitImg from "@/assets/culture-portrait.jpg";
 import patternImg from "@/assets/pattern.jpg";
 import issaPhoto from "@/assets/issa-mboh.jpeg.asset.json";
@@ -146,7 +146,7 @@ function Index() {
       {/* HERO */}
       <section className="home-hero relative overflow-hidden bg-earth">
         <div className="absolute inset-0 bg-earth">
-          <img src={heroImg} alt={t("alt.hero")} className="h-full w-full object-cover" width={1920} height={1080} fetchPriority="high" decoding="async" />
+          <img src={heroImg} alt={t("alt.hero")} className="h-full w-full object-cover" width={1920} height={1080} fetchPriority="high" />
           <div className="absolute inset-0 bg-gradient-to-br from-earth/95 via-earth/80 to-earth/35" />
           <div className="absolute inset-0 bg-gradient-to-t from-earth via-earth/30 to-transparent" />
           <div className="absolute inset-0 bg-dot-gold opacity-[0.08]" aria-hidden />
@@ -173,20 +173,18 @@ function Index() {
               </motion.div>
 
               <p className="mt-5 font-sans text-xl font-bold text-cream">Fulan<span className="text-gold">IA</span></p>
-              <motion.h1
-                variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] } } }}
+              <h1
                 className="mt-3 font-display text-4xl font-semibold leading-[1.02] tracking-normal text-balance sm:text-5xl lg:text-6xl"
               >
                 {t("hero.title1")}{" "}
                 <span className="italic font-normal text-shimmer-gold">{t("hero.title2")}</span>.
-              </motion.h1>
+              </h1>
 
-              <motion.p
-                variants={{ hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.7 } } }}
+              <p
                 className="mt-5 max-w-xl text-[15px] leading-relaxed text-cream/90 sm:text-lg"
               >
                 {t("hero.subtitle")}
-              </motion.p>
+              </p>
 
               <motion.div
                 variants={{ hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.7 } } }}
